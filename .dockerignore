@@ -1,0 +1,51 @@
+# Git / IDE
+.git
+.gitignore
+.cursor
+.idea
+.vscode
+*.swp
+*.swo
+
+# 로컬 Python (이미지 안에서는 uv sync로 새로 깔림)
+.venv
+venv
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info
+.eggs
+dist
+build
+*.egg
+
+# 캐시 / 테스트 / 도구
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+.tox
+.hypothesis
+
+# 환경·시크릿 (compose env_file / 런타임 주입 권장)
+.env
+.env.*
+!.env.example
+
+# 모델은 HF 캐시 볼륨 사용 (레포에 두지 않음)
+open_source_models
+
+# 문서만 빌드에 필요 없으면 제외 (컨텍스트 축소)
+docs
+
+# Docker 자체는 컨텍스트에 넣을 필요 없음
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db

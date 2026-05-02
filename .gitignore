@@ -1,0 +1,14 @@
+/__pycache__/
+
+/offline_packages/
+/open_source_models/
+
+.env
+.env.*
+
+__pycache__/
+*.py[cod]
+
+/redis_data/
+/storage_data/
+/ollama-data/

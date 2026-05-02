@@ -1,0 +1,30 @@
+services:
+  api:
+    container_name: core-ai-svr-dev
+    image: core-ai-svr-dev:latest
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    env_file:
+      - .env.dev
+    ports:
+      - "9000:9000"
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+    networks:
+      - t-ai-network
+
+networks:
+  t-ai-network:
+    name: t-ai-network
+    driver: bridge

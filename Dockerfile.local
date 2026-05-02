@@ -1,0 +1,60 @@
+# 1. Base Image (CUDA 12.8 & cuDNN 포함)
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Asia/Seoul
+
+# ====================== 폐쇄망용 설정 추가 ======================
+ENV PIP_NO_INDEX=1
+ENV PIP_FIND_LINKS=/wheels
+ENV UV_NO_INDEX=1
+ENV UV_INDEX_STRATEGY=unsafe-first-match
+ENV UV_LINK_MODE=copy
+ENV HF_HOME=/root/.cache/huggingface
+ENV HF_HUB_OFFLINE=1
+ENV TRANSFORMERS_OFFLINE=1
+# ============================================================
+
+# 2. 필수 패키지 설치
+RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    tzdata \
+    curl \
+    git \
+    build-essential \
+    cmake \
+    ninja-build \
+    libpq-dev \
+    ffmpeg \
+    python3 python3-venv python3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. cuDNN 및 CUDA 환경 변수 설정
+ENV LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/usr/local/cuda-12.8/lib64:$LD_LIBRARY_PATH
+ENV CUDA_HOME=/usr/local/cuda-12.8
+# RTX 5090 아키텍처 명시 (JIT 컴파일 최적화)
+ENV TORCH_CUDA_ARCH_LIST="12.0"
+
+# 4. uv 설치
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:${PATH}"
+
+WORKDIR /app
+
+# 5. 의존성 파일 복사 및 설치
+# pyproject.toml에서 torch 인덱스를 설정했으므로 uv sync만으로 해결됩니다.
+COPY pyproject.toml uv.lock* ./
+RUN uv sync --frozen --no-dev
+
+# 6. 프로젝트 파일 복사
+COPY . .
+
+# 7. 런타임 최적화 환경 변수
+ENV PYTORCH_ALLOC_CONF=expandable_segments:True
+ENV PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+# Blackwell 지원을 위한 Lazy Loading 활성화
+ENV CUDA_MODULE_LOADING=LAZY
+
+EXPOSE 9000
+
+CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "9000"]

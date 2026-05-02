@@ -1,0 +1,29 @@
+services:
+  api:
+    container_name: core-ai-svr-prod
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    env_file:
+      - .env.prod
+    ports:
+      - "9000:9000"
+    restart: always
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: ["gpu"]
+    networks:
+      - t-ai-network
+
+networks:
+  t-ai-network:
+    name: t-ai-network
+    driver: bridge
