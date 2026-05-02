@@ -1,5 +1,5 @@
-# 1. Base Image (CUDA 12.8 & cuDNN 포함)
-FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
+# 1. Base Image — CUDA 12.4 (호스트 드라이버가 CUDA 12.8 미만일 때 12.8 베이스보다 호환성 좋음)
+FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Seoul
@@ -29,11 +29,10 @@ RUN apt-get update && apt-get install -y \
     python3 python3-venv python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# 3. cuDNN 및 CUDA 환경 변수 설정
-ENV LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/usr/local/cuda-12.8/lib64:$LD_LIBRARY_PATH
-ENV CUDA_HOME=/usr/local/cuda-12.8
-# RTX 5090 아키텍처 명시 (JIT 컴파일 최적화)
-ENV TORCH_CUDA_ARCH_LIST="12.0"
+# 3. CUDA 런타임 경로 (NVIDIA 공식 이미지는 보통 /usr/local/cuda → 버전 디렉터리)
+ENV CUDA_HOME=/usr/local/cuda
+ENV LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/usr/local/cuda/lib64:$LD_LIBRARY_PATH
+# Blackwell(12.0) 등은 필요 시 빌드/배포 환경에서만 TORCH_CUDA_ARCH_LIST 지정
 
 # 4. uv 설치
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh

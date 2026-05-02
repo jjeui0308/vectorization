@@ -22,9 +22,9 @@ services:
               count: all
               capabilities: ["gpu"]
     networks:
-      - t-ai-network
+      - feb-network-dev
 
 networks:
-  t-ai-network:
-    name: t-ai-network
+  feb-network-dev:
+    name: feb-network-dev
     driver: bridge
